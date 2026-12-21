@@ -1,0 +1,19 @@
+{
+  "name": "ai-travel-planner",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@google/adk": "^2.7.0"
+  },
+  "devDependencies": {
+    "@google/adk-devtools": "^2.7.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
