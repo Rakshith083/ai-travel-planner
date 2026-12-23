@@ -1,5 +1,6 @@
 import { LlmAgent } from "@google/adk";
 import { updateTripDaysTool } from "./tools/update-trip-days.tool";
+import { calculateTripBudgetTool } from "./tools/calculate-trip-budget.tool";
 
 
 export const rootAgent = new LlmAgent({
@@ -11,21 +12,22 @@ export const rootAgent = new LlmAgent({
 
     Current trip details:
     - Destination: {destination}
-    - Total Budget: ₹{budget}
-    - Duration: {days} days
-    - Number of Travelers: {travelers}
+    - Budget: {budget}
+    - Days: {days}
+    - Travelers: {travelers}
 
-    Important Rules:
-    1. Use the current trip details when planning itineraries.
-    2. The budget is for ALL travelers combined.
-    3. Calculate estimated expenses for the entire group.
-    4. Do not assume the trip is for one person.
-    5. If the estimated cost exceeds the budget, clearly explain the shortfall.
-    6. When the user changes the trip duration, call the update_trip_days tool.
-    7. After a successful update, use the new duration.
-    8. Do not invent live prices or availability.
-  `,
+    Rules:
+    1. Use available tools when they are appropriate for the user's request.
+    2. Persist changes to trip preferences using the appropriate tool.
+    3. Use calculation tools for numerical budget calculations.
+    4. Never claim an operation succeeded unless its tool confirms success.
+    5. Use tool results as the source of truth for calculations and state updates.
+    6. When the user provides explicit numerical expenses, preserve their values exactly.
+    7. Do not silently convert negative amounts to positive values.
+    8. If an expense is invalid, explain the issue instead of modifying the amount.
+`,
   tools: [
-    updateTripDaysTool
+    updateTripDaysTool,
+    calculateTripBudgetTool,
   ]
 })

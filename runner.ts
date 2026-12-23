@@ -41,29 +41,39 @@ async function main() {
                 }
             });
             for await (const event of events) {
-                if (event.errorCode) {
-                    console.error(
-                        'ADK Error:',
-                        event.errorCode,
-                        event.errorMessage
-                    );
+
+                for (const part of event.content?.parts ?? []) {
+
+                    if (part.functionCall) {
+                        console.log(
+                            'TOOL CALLED:',
+                            part.functionCall.name,
+                            part.functionCall.args
+                        );
+                    }
+
+                    if (part.functionResponse) {
+                        console.log(
+                            'TOOL RESULT:',
+                            part.functionResponse.name,
+                            part.functionResponse.response
+                        );
+                    }
                 }
 
                 if (isFinalResponse(event)) {
-                    const response = event.content?.parts
-                        ?.map(part => part.text ?? '')
-                        .join('\n');
-                    if (response) {
-                        finalResponse = response;
-                    }
+                    finalResponse =
+                        event.content?.parts
+                            ?.map(part => part.text ?? '')
+                            .join('\n') ?? '';
                 }
             }
             console.log('\nAGENT:', finalResponse);
         }
-        await sendMessage('Generate an itinerary using my current trip details.');
-        await sendMessage('Actually, make it 7 days.',)
-        await sendMessage('Generate my updated itinerary.');
-
+        // await sendMessage('Generate an itinerary using my current trip details.');
+        // await sendMessage('Actually, make it 7 days.',)
+        // await sendMessage('Generate my updated itinerary.');
+        await sendMessage('Calculate my trip budget with accommodation -₹5000, food ₹3000, transport ₹2000, and activities ₹1000.');
 
         const existingSession = await runner.sessionService.getSession({
             sessionId: session.id,
