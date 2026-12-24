@@ -1,5 +1,6 @@
 import { FunctionTool } from '@google/adk';
 import { z } from 'zod';
+import { calculateTripBudget } from '../services/budget-calculator.service';
 
 const budgetSchema = z.object({
     accommodation: z.number().min(0),
@@ -11,7 +12,11 @@ const budgetSchema = z.object({
 export const calculateTripBudgetTool = new FunctionTool({
     name: 'calculate_trip_budget',
 
-    description: 'Calculates the total trip cost and compares it with the available budget.',
+    description: `
+        Calculates the total estimated trip expenses and compares them with the budget stored in the current session.
+        Use this tool when the user requests a budget calculation or wants to check affordability.
+        Input expenses must cover all travelers combined.
+`,
 
     parameters: budgetSchema,
 
@@ -20,14 +25,14 @@ export const calculateTripBudgetTool = new FunctionTool({
         // 1. Validate tool arguments
         const validation = budgetSchema.safeParse(args);
 
-        const result = budgetSchema.safeParse({
-            accommodation: -5000,
-            food: 3000,
-            transport: 2000,
-            activities: 1000
-        });
+        // const result = budgetSchema.safeParse({
+        //     accommodation: -5000,
+        //     food: 3000,
+        //     transport: 2000,
+        //     activities: 1000
+        // });
 
-        console.log(result);
+        // console.log(result);
 
         if (!validation.success) {
             return {
@@ -51,31 +56,12 @@ export const calculateTripBudgetTool = new FunctionTool({
             };
         }
 
-        // 3. Extract validated values
-        const {
-            accommodation,
-            food,
-            transport,
-            activities
-        } = validation.data;
+        const latestBudget = calculateTripBudget(validation.data, budget)
 
-        // 4. Calculate total
-        const total =
-            accommodation +
-            food +
-            transport +
-            activities;
-
-        // 5. Calculate remaining budget
-        const remaining = budget - total;
-
-        // 6. Return result
+        toolContext?.state.set('latestBudget', latestBudget)
         return {
             success: true,
-            total,
-            budget,
-            remaining,
-            withinBudget: total <= budget
-        };
+            ...latestBudget
+        }
     }
 });

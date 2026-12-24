@@ -27,7 +27,7 @@ async function main() {
 
         async function sendMessage(message: string) {
             let finalResponse: string = '';
-            console.log(`USER: ${message}`)
+            console.log(`\nUSER: ${message}`)
             const events = runner.runAsync({
                 sessionId: session.id,
                 userId: "rakshith",
@@ -70,10 +70,12 @@ async function main() {
             }
             console.log('\nAGENT:', finalResponse);
         }
-        // await sendMessage('Generate an itinerary using my current trip details.');
-        // await sendMessage('Actually, make it 7 days.',)
+        await sendMessage('Generate an itinerary using my current trip details.');
+        await sendMessage('Actually, make it 7 days.',)
         // await sendMessage('Generate my updated itinerary.');
-        await sendMessage('Calculate my trip budget with accommodation -₹5000, food ₹3000, transport ₹2000, and activities ₹1000.');
+        // await sendMessage('Calculate my trip budget with accommodation -₹5000, food ₹3000, transport ₹2000, and activities ₹1000.');
+        await sendMessage('Calculate my trip budget: accommodation ₹5000, food ₹3000, transport ₹2000, activities ₹1000.');
+        await sendMessage('Retrieve my last calculated trip budget.');
 
         const existingSession = await runner.sessionService.getSession({
             sessionId: session.id,

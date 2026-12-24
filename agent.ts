@@ -1,6 +1,7 @@
 import { LlmAgent } from "@google/adk";
 import { updateTripDaysTool } from "./tools/update-trip-days.tool";
 import { calculateTripBudgetTool } from "./tools/calculate-trip-budget.tool";
+import { getLastBudgetTool } from "./tools/get-last-budget.tool";
 
 
 export const rootAgent = new LlmAgent({
@@ -29,5 +30,6 @@ export const rootAgent = new LlmAgent({
   tools: [
     updateTripDaysTool,
     calculateTripBudgetTool,
+    getLastBudgetTool
   ]
 })

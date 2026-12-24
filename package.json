@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npx tsx ./services/budget-calculator.test.ts",
+    "dev": "npx tsx runner.ts"
   },
   "keywords": [],
   "type": "commonjs",
