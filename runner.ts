@@ -1,6 +1,7 @@
 import { createEvent, InMemoryRunner, isFinalResponse } from '@google/adk';
 import 'dotenv/config';
-import { rootAgent } from './agent';
+import { rootAgent } from './agents/agent';
+
 
 async function main() {
 

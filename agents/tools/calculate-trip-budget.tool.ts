@@ -1,6 +1,6 @@
 import { FunctionTool } from '@google/adk';
 import { z } from 'zod';
-import { calculateTripBudget } from '../services/budget-calculator.service';
+import { calculateTripBudget } from '../../services/budget-calculator.service';
 
 const budgetSchema = z.object({
     accommodation: z.number().min(0),
