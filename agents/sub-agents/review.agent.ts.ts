@@ -1,22 +1,18 @@
 import { LlmAgent } from "@google/adk";
 
-export const itineraryAgent = new LlmAgent({
+export const reviewAgent = new LlmAgent({
     name: "review_agent",
     model: process.env.AI_MODEL,
-    description: `
+      description: 'Reviews travel itineraries.',
+    instruction: `
         You are a travel itinerary reviewer.
-        Review this itinerary:
-        {generated_itinerary}
-
+        Review the itinerary provided as your input.
         Check:
         1. Whether the itinerary covers the requested days.
         2. Whether the activities are practical.
         3. Whether the plan considers all travelers.
-        4. Whether the estimated expenses fit the budget.
-
-        Total Budget: ₹{budget}
-        Identify any problems and suggest improvements.
-        Do not claim estimated prices are verified.
-    `,
+        4. Whether the estimated expenses are reasonable.
+        Provide a concise review and suggested improvements.
+        `,
     outputKey: 'itinerary_review'
 })
