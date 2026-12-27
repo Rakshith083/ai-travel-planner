@@ -4,16 +4,21 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npx tsx ./services/budget-calculator.test.ts",
+    "compile": "npx tsc --noEmit",
+    "dev": "npx tsx runner.ts"
   },
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
-    "@google/adk": "^2.7.0"
+    "@google/adk": "^2.7.0",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@google/adk-devtools": "^2.7.0",
     "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   }
 }
