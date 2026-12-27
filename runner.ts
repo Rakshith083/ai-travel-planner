@@ -3,13 +3,15 @@ import 'dotenv/config';
 import { rootAgent } from './agents/agent';
 import { parallelTravelWorkflow } from './agents/workflows/parallel-travel-workflow';
 import { traveWorkflow } from './agents/workflows/travel-workflow';
+import { itineraryLoopWorkflow } from './agents/workflows/itinerary-loop.workflow';
 
 async function main() {
 
     const runner = new InMemoryRunner({
         // agent: rootAgent,
         // agent:traveWorkflow,
-        agent: parallelTravelWorkflow,
+        // agent: parallelTravelWorkflow,
+        agent: itineraryLoopWorkflow,
         appName: 'ai_travel_planner',
     });
 
@@ -21,7 +23,8 @@ async function main() {
                 budget: 15000,
                 destination: 'Goa',
                 days: 3,
-                travelers: 2
+                travelers: 2,
+                attempts: 0
             }
         });
 
