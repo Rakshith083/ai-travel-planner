@@ -20,7 +20,7 @@ async function main() {
             userId: "rakshith",
             appName: 'ai_travel_planner',
             state: {
-                budget: 15000,
+                budget: 1000,
                 destination: 'Goa',
                 days: 3,
                 travelers: 2,
