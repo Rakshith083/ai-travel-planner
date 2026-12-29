@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { PlanTripDto } from './dto/plan-trip.dto.js';
 import { TravelService } from './travel.service.js';
 
@@ -6,6 +6,7 @@ import { TravelService } from './travel.service.js';
 export class TravelController {
   constructor(private readonly travelService: TravelService) {}
 
+  @HttpCode(HttpStatus.OK)
   @Post('plan')
   planTrip(@Body() trip: PlanTripDto) {
     return this.travelService.planTrip(trip);

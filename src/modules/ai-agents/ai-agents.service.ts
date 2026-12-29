@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { InMemoryRunner, isFinalResponse } from '@google/adk';
 import { itineraryLoopWorkflow } from './agents/workflows/itinerary-loop.workflow.js';
 
@@ -12,6 +17,8 @@ interface TripPlanInput {
 
 @Injectable()
 export class AiAgentsService {
+  private readonly logger = new Logger(AiAgentsService.name);
+
   async planTrip(trip: TripPlanInput): Promise<object> {
     const appName = 'ai_travel_planner';
     const userId = randomUUID();
@@ -85,9 +92,42 @@ export class AiAgentsService {
         );
       }
 
+      if (
+        typeof result === 'object' &&
+        result !== null &&
+        'status' in result &&
+        result.status === 'max_attempts_reached'
+      ) {
+        throw new UnprocessableEntityException(result);
+      }
+
       return result;
+    } catch (error) {
+      if (error instanceof UnprocessableEntityException) {
+        throw error;
+      }
+
+      this.logger.error(
+        'Travel planning workflow failed.',
+        error instanceof Error ? error.stack : String(error),
+      );
+      throw new InternalServerErrorException(
+        'An error occurred while generating the travel plan.',
+        { cause: error },
+      );
     } finally {
-      await runner.close();
+      try {
+        await runner.close();
+      } catch (error) {
+        this.logger.error(
+          'Failed to close the travel planning workflow.',
+          error instanceof Error ? error.stack : String(error),
+        );
+        throw new InternalServerErrorException(
+          'An error occurred while closing the travel planning workflow.',
+          { cause: error },
+        );
+      }
     }
   }
 }
