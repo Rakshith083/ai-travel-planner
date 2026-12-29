@@ -1,0 +1,93 @@
+import { randomUUID } from 'node:crypto';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { InMemoryRunner, isFinalResponse } from '@google/adk';
+import { itineraryLoopWorkflow } from './agents/workflows/itinerary-loop.workflow.js';
+
+interface TripPlanInput {
+  destination: string;
+  budget: number;
+  days: number;
+  travelers: number;
+}
+
+@Injectable()
+export class AiAgentsService {
+  async planTrip(trip: TripPlanInput): Promise<object> {
+    const appName = 'ai_travel_planner';
+    const userId = randomUUID();
+    const runner = new InMemoryRunner({
+      agent: itineraryLoopWorkflow,
+      appName,
+    });
+
+    try {
+      const session = await runner.sessionService.createSession({
+        userId,
+        appName,
+        state: {
+          ...trip,
+          attempts: 0,
+        },
+      });
+
+      let result: unknown;
+      let receivedFinalResponse = false;
+      const events = runner.runAsync({
+        sessionId: session.id,
+        userId,
+        newMessage: {
+          role: 'user',
+          parts: [
+            {
+              text: `Plan a ${trip.days}-day ${trip.destination} trip for ${trip.travelers} travelers under ₹${trip.budget}.`,
+            },
+          ],
+        },
+      });
+
+      for await (const event of events) {
+        if (!isFinalResponse(event)) {
+          continue;
+        }
+
+        receivedFinalResponse = true;
+        if (event.content?.parts?.length) {
+          result = event.content.parts
+            .map((part) => part.text ?? '')
+            .join('\n');
+        } else if (event.output !== undefined) {
+          result = event.output;
+        }
+      }
+
+      if (!receivedFinalResponse || result === undefined) {
+        throw new InternalServerErrorException(
+          'Travel workflow did not return a final response.',
+        );
+      }
+
+      if (typeof result === 'string') {
+        try {
+          result = JSON.parse(result) as unknown;
+        } catch (error) {
+          if (error instanceof SyntaxError) {
+            throw new InternalServerErrorException(
+              'Travel workflow returned invalid JSON.',
+            );
+          }
+          throw error;
+        }
+      }
+
+      if (typeof result !== 'object' || result === null || Array.isArray(result)) {
+        throw new InternalServerErrorException(
+          'Travel workflow did not return a JSON object.',
+        );
+      }
+
+      return result;
+    } finally {
+      await runner.close();
+    }
+  }
+}
