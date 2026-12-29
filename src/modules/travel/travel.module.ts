@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AiAgentsModule } from '../modules/ai-agents/ai-agents.module.js';
+import { AiAgentsModule } from '../ai-agents/ai-agents.module.js';
 import { TravelController } from './travel.controller.js';
 import { TravelService } from './travel.service.js';
 
