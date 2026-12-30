@@ -2,7 +2,7 @@ import { LlmAgent } from "@google/adk";
 import { updateTripDaysTool } from "./tools/update-trip-days.tool.js";
 import { calculateTripBudgetTool } from "./tools/calculate-trip-budget.tool.js";
 import { getLastBudgetTool } from "./tools/get-last-budget.tool.js";
-import { budgetAgent } from "./sub-agents/budget-agent.js";
+// import { budgetAgent } from "./sub-agents/budget-agent.js";
 
 
 export const rootAgent = new LlmAgent({
@@ -48,5 +48,5 @@ export const rootAgent = new LlmAgent({
   //   calculateTripBudgetTool,
   //   getLastBudgetTool
   // ],
-  subAgents: [budgetAgent]
+  // subAgents: [budgetAgent]
 })

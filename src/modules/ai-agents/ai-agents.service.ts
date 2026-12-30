@@ -6,7 +6,8 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { InMemoryRunner, isFinalResponse } from '@google/adk';
-import { itineraryLoopWorkflow } from './agents/workflows/itinerary-loop.workflow.js';
+import { createItineraryLoopWorkflow } from './agents/workflows/itinerary-loop.workflow.js';
+import { AiConfigService } from './ai-config.service.js';
 
 interface TripPlanInput {
   destination: string;
@@ -19,11 +20,15 @@ interface TripPlanInput {
 export class AiAgentsService {
   private readonly logger = new Logger(AiAgentsService.name);
 
+  constructor(private readonly aiConfigService: AiConfigService) {}
+
   async planTrip(trip: TripPlanInput): Promise<object> {
+    const config = this.aiConfigService.getConfig();
+
     const appName = 'ai_travel_planner';
     const userId = randomUUID();
     const runner = new InMemoryRunner({
-      agent: itineraryLoopWorkflow,
+      agent: createItineraryLoopWorkflow(config),
       appName,
     });
 

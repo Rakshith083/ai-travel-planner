@@ -1,10 +1,14 @@
 import { LlmAgent } from "@google/adk";
+import { getGenerationConfig, getModel } from "../../providers/model.provider.js";
+import type { AIModelConfig } from "../../ai-config.service.js";
 
-export const budgetAnalysisAgent = new LlmAgent({
-    name: 'budget_analysis_agent',
-    model: process.env.AI_MODEL,
-    description: 'Analyzes travel budgets.',
-    instruction: `
+export function createBudgetAnalysisAgent(config: AIModelConfig) {
+    return new LlmAgent({
+        name: 'budget_analysis_agent',
+        model: getModel(config),
+        generateContentConfig: getGenerationConfig(),
+        description: 'Analyzes travel budgets.',
+        instruction: `
         You are a travel budget analyst.
         Destination: {destination}
         Duration: {days} days
@@ -28,6 +32,7 @@ export const budgetAnalysisAgent = new LlmAgent({
         Identify missing or inconsistent expenses.
         Do not invent live prices or availability.
         `,
-    outputKey: 'budget_analysis'
+        outputKey: 'budget_analysis'
 
-})
+    })
+}
