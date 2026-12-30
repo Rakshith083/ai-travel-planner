@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InMemoryRunner, isFinalResponse } from '@google/adk';
 import { createItineraryLoopWorkflow } from './agents/workflows/itinerary-loop.workflow.js';
-import { AiConfigService } from './ai-config.service.js';
+import { AiConfigService, type AIModelConfig } from './ai-config.service.js';
 
 interface TripPlanInput {
   destination: string;
@@ -19,16 +19,31 @@ interface TripPlanInput {
 @Injectable()
 export class AiAgentsService {
   private readonly logger = new Logger(AiAgentsService.name);
+  private itineraryWorkflow:
+    | ReturnType<typeof createItineraryLoopWorkflow>
+    | undefined;
 
   constructor(private readonly aiConfigService: AiConfigService) {}
 
+  updateConfig(config: AIModelConfig): void {
+    const workflow = createItineraryLoopWorkflow(config);
+    this.aiConfigService.setConfig(config);
+    this.itineraryWorkflow = workflow;
+    this.logger.log(
+      `AI workflow cache refreshed: connector=${config.connector}, provider=${config.provider}, model=${config.model}`,
+    );
+  }
+
   async planTrip(trip: TripPlanInput): Promise<object> {
     const config = this.aiConfigService.getConfig();
+    this.logger.log(
+      `Using AI model: connector=${config.connector}, provider=${config.provider}, model=${config.model}`,
+    );
 
     const appName = 'ai_travel_planner';
     const userId = randomUUID();
     const runner = new InMemoryRunner({
-      agent: createItineraryLoopWorkflow(config),
+      agent: this.getItineraryWorkflow(),
       appName,
     });
 
@@ -134,5 +149,15 @@ export class AiAgentsService {
         );
       }
     }
+  }
+
+  private getItineraryWorkflow(): ReturnType<typeof createItineraryLoopWorkflow> {
+    if (!this.itineraryWorkflow) {
+      this.itineraryWorkflow = createItineraryLoopWorkflow(
+        this.aiConfigService.getConfig(),
+      );
+    }
+
+    return this.itineraryWorkflow;
   }
 }

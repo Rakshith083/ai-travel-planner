@@ -1,9 +1,13 @@
 import { Body, Controller, Get, Put } from '@nestjs/common';
+import { AiAgentsService } from './ai-agents.service.js';
 import { AiConfigService, type AIModelConfig } from './ai-config.service.js';
 
 @Controller('ai-agents')
 export class AiAgentController {
-  constructor(private readonly aiConfigService: AiConfigService) { }
+  constructor(
+    private readonly aiConfigService: AiConfigService,
+    private readonly aiAgentsService: AiAgentsService,
+  ) {}
 
   @Get('configs')
   getAiConfig() {
@@ -20,7 +24,7 @@ export class AiAgentController {
     const apiKey =
       process.env[`${config.provider.toUpperCase()}_API_KEY`];
 
-    this.aiConfigService.setConfig({
+    this.aiAgentsService.updateConfig({
       ...config,
       apiKey,
     });

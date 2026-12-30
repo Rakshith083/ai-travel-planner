@@ -66,7 +66,7 @@ export function getModel(config: AIModelConfig): string | BaseLlm {
 export function getGenerationConfig(): GenerateContentConfig {
     return {
         temperature: Number(process.env.AI_TEMPERATURE ?? 0.2),
-        maxOutputTokens: Number(process.env.AI_MAX_OUTPUT_TOKENS ?? 700),
+        maxOutputTokens: Number(process.env.AI_MAX_OUTPUT_TOKENS ?? 1000),
         topP: Number(process.env.AI_TOP_P ?? 0.95),
     };
 }
