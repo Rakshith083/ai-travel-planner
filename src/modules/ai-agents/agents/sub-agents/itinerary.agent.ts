@@ -33,6 +33,50 @@ export function createItineraryAgent(config: AIModelConfig) {
         model: getModel(config),
         generateContentConfig: getGenerationConfig(),
         description: 'Generates travel itineraries.',
+        beforeModelCallback: ({ context, request }) => {
+            console.log('========== BEFORE MODEL ==========');
+
+            console.log('Agent:', context.agentName);
+
+            console.log('Model:', request.model);
+
+            console.log('Generation Config:', request.config);
+
+            console.log('==================================');
+
+            return undefined;
+        },
+        afterModelCallback: ({ context, response }) => {
+            console.log('========== AFTER MODEL ==========');
+
+            console.log('Agent:', context.agentName);
+
+            console.log('Finish Reason:', response.finishReason);
+
+            console.log('Usage:', response.usageMetadata);
+
+            console.log('=================================');
+
+            return undefined;
+        },
+        beforeAgentCallback: (context) => {
+            console.log('========== BEFORE AGENT ==========');
+
+            console.log('Agent:', context.agentName);
+
+            console.log('==================================');
+
+            return undefined;
+        },
+        afterAgentCallback: (context) => {
+            console.log('========== AFTER AGENT ==========');
+
+            console.log('Agent:', context.agentName);
+
+            console.log('=================================');
+
+            return undefined;
+        },
         instruction: `
         You are a travel itinerary planner.
 

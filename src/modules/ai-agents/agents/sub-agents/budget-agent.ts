@@ -15,6 +15,35 @@ export function createBudgetAgent(config: AIModelConfig) {
         Use the budget calculation tool when appropriate.
         Explain whether the estimated expenses fit within the total available budget.
     `,
+        beforeToolCallback: ({ tool, args, context }) => {
+            console.log('========== BEFORE TOOL ==========');
+
+            console.log('Tool:', tool.name);
+
+            console.log('Arguments:', args);
+
+            console.log('=================================');
+
+            return undefined;
+        },
+        afterToolCallback: ({
+            tool,
+            args,
+            context,
+            response,
+        }) => {
+            console.log('========== AFTER TOOL ==========');
+
+            console.log('Tool:', tool.name);
+
+            console.log('Arguments:', args);
+
+            console.log('Result:', response);
+
+            console.log('================================');
+
+            return undefined;
+        },
         tools: [
             calculateTripBudgetTool
         ]
