@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsNumber, IsString, Min, MinLength } from 'class-validator';
+import { IsInt, IsNotEmpty, IsNumber, IsString, Min, MinLength } from 'class-validator';
 
 export class PlanTripDto {
   @IsString()
@@ -20,4 +20,26 @@ export class PlanTripDto {
   @IsInt()
   @Min(1)
   travelers!: number;
+
+  @IsString()
+  @IsNotEmpty()
+  userId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  sessionId: string;
+}
+
+export class ChatTripDto {
+  @IsString()
+  @IsNotEmpty()
+  userId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  sessionId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  message: string;
 }

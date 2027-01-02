@@ -5,11 +5,15 @@ import {
   Logger,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { InMemoryRunner, isFinalResponse } from '@google/adk';
+import { DatabaseSessionService, InMemoryRunner, isFinalResponse, Runner } from '@google/adk';
 import { createItineraryLoopWorkflow } from './agents/workflows/itinerary-loop.workflow.js';
 import { AiConfigService, type AIModelConfig } from './ai-config.service.js';
+import { ChatTripDto } from '../travel/dto/plan-trip.dto.js';
+
 
 interface TripPlanInput {
+  userId: string;
+  sessionId: string;
   destination: string;
   budget: number;
   days: number;
@@ -19,11 +23,21 @@ interface TripPlanInput {
 @Injectable()
 export class AiAgentsService {
   private readonly logger = new Logger(AiAgentsService.name);
+  private readonly sessionService: DatabaseSessionService;
+  private runner: Runner | undefined;
+  private appName = 'ai_travel_planner';
   private itineraryWorkflow:
     | ReturnType<typeof createItineraryLoopWorkflow>
     | undefined;
 
-  constructor(private readonly aiConfigService: AiConfigService) {}
+  constructor(private readonly aiConfigService: AiConfigService) {
+    const databaseUrl = process.env.ADK_DATABASE_URL;
+
+    if (!databaseUrl) {
+      throw new Error('ADK_DATABASE_URL is not configured');
+    }
+    this.sessionService = new DatabaseSessionService(databaseUrl);
+  }
 
   updateConfig(config: AIModelConfig): void {
     const workflow = createItineraryLoopWorkflow(config);
@@ -40,16 +54,39 @@ export class AiAgentsService {
       `Using AI model: connector=${config.connector}, provider=${config.provider}, model=${config.model}`,
     );
 
-    const appName = 'ai_travel_planner';
-    const userId = randomUUID();
-    const runner = new InMemoryRunner({
-      agent: this.getItineraryWorkflow(),
-      appName,
-    });
+    const appName = this.appName;
+    // const userId = randomUUID();
+    const { userId, sessionId } = trip;
+    // const runner = new InMemoryRunner({
+    //   agent: this.getItineraryWorkflow(),
+    //   appName,
+    // });
+    const runner = this.getRunner();
 
     try {
-      const session = await runner.sessionService.createSession({
+      // const session = await runner.sessionService.createSession({
+      //   userId,
+      //   appName,
+      //   state: {
+      //     ...trip,
+      //     attempts: 0,
+      //   },
+      // });
+
+      // const existingSession = await this.sessionService.getSession({
+      //   appName,
+      //   userId,
+      //   sessionId,
+      // });
+
+      // console.log(
+      //   'Existing session found:',
+      //   existingSession !== undefined && existingSession !== null,
+      // );
+
+      const session = await runner.sessionService.getOrCreateSession({
         userId,
+        sessionId,
         appName,
         state: {
           ...trip,
@@ -135,20 +172,56 @@ export class AiAgentsService {
         'An error occurred while generating the travel plan.',
         { cause: error },
       );
-    } finally {
-      try {
-        await runner.close();
-      } catch (error) {
-        this.logger.error(
-          'Failed to close the travel planning workflow.',
-          error instanceof Error ? error.stack : String(error),
-        );
-        throw new InternalServerErrorException(
-          'An error occurred while closing the travel planning workflow.',
-          { cause: error },
-        );
-      }
     }
+    // finally {
+    //   try {
+    //     await runner.close();
+    //   } catch (error) {
+    //     this.logger.error(
+    //       'Failed to close the travel planning workflow.',
+    //       error instanceof Error ? error.stack : String(error),
+    //     );
+    //     throw new InternalServerErrorException(
+    //       'An error occurred while closing the travel planning workflow.',
+    //       { cause: error },
+    //     );
+    //   }
+    // }
+  }
+
+  async chat(input: ChatTripDto) {
+    const runner = this.getRunner();
+    const session = await runner.sessionService.getOrCreateSession({
+      userId: input.userId,
+      sessionId: input.sessionId,
+      appName: this.appName,
+      state: {
+        attempts: 0,
+      },
+    });
+    const events = runner.runAsync({
+      userId: input.userId,
+      sessionId: session.id,
+      newMessage: {
+        role: 'user',
+        parts: [
+          { text: input.message }
+        ]
+      }
+    })
+
+    let response = '';
+    for await (const event of events) {
+      if (!isFinalResponse(event)) {
+        continue;
+      }
+      response = event.content?.parts
+        ?.map((part) => part.text ?? '')
+        .join('\n') ?? '';
+    }
+
+
+    return response;
   }
 
   private getItineraryWorkflow(): ReturnType<typeof createItineraryLoopWorkflow> {
@@ -159,5 +232,17 @@ export class AiAgentsService {
     }
 
     return this.itineraryWorkflow;
+  }
+
+  private getRunner(): Runner {
+    if (!this.runner) {
+      this.runner = new Runner({
+        agent: this.getItineraryWorkflow(),
+        appName: 'ai_travel_planner',
+        sessionService: this.sessionService,
+      });
+    }
+
+    return this.runner;
   }
 }
